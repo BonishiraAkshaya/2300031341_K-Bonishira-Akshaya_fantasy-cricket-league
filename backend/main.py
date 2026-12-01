@@ -1,11 +1,13 @@
 """FastAPI application entrypoint for the AI-Powered Fantasy Cricket League System.
 
-Phase 5/6 scope: the layered architecture is
+Phase 7 scope: the layered architecture is
 React -> FastAPI Routes -> Service Layer -> AI Service / DAO -> Supabase.
-On top of the Phase 4 auth + fantasy business logic, players get ML-based
-fantasy-point predictions, an explainable risk level and a form indicator, and
-the system can recommend an optimal, rules-compliant fantasy XI for a match
-(``/api/ai/...``). The React UI is added in a later phase.
+The backend covers authentication and fantasy business logic, ML-based
+fantasy-point predictions and risk, an optimal rules-compliant team
+recommendation (``/api/ai/...``) and a leaderboard, and is consumed by the
+React frontend. A few thin read-only routes (``/api/config``,
+``/api/points/leaderboard`` and ``/api/players/{id}/performance``) expose
+existing configuration/service logic to that UI without duplicating logic.
 """
 
 from fastapi import FastAPI, Request
@@ -24,7 +26,7 @@ from dao.exceptions import (
 )
 from database.health import check_database
 from exceptions import AppError
-from routes import ai, auth, matches, players, teams, users
+from routes import ai, auth, config, matches, players, points, teams, users
 
 app = FastAPI(
     title="AI-Powered Fantasy Cricket League System",
@@ -96,8 +98,10 @@ def health() -> dict:
 
 # --- Routers ----------------------------------------------------------------
 app.include_router(auth.router)
+app.include_router(config.router)
 app.include_router(users.router)
 app.include_router(players.router)
 app.include_router(matches.router)
 app.include_router(teams.router)
+app.include_router(points.router)
 app.include_router(ai.router)

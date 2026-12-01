@@ -1,15 +1,17 @@
-"""Player routes (thin HTTP layer -> PlayerService -> PlayerDAO)."""
+"""Player routes (thin HTTP layer -> PlayerService/PerformanceService -> DAO)."""
 
 from typing import Any
 
 from fastapi import APIRouter
 
+from schemas.performance import PlayerPerformanceResponse
 from schemas.player import PlayerCreate, PlayerResponse
-from services import PlayerService
+from services import PerformanceService, PlayerService
 
 router = APIRouter(prefix="/api/players", tags=["Players"])
 
 _players = PlayerService()
+_performance = PerformanceService()
 
 
 @router.get("", response_model=list[PlayerResponse], summary="List / filter players")
@@ -22,6 +24,22 @@ def list_players(role: str | None = None, search: str | None = None) -> list[dic
 def get_player(player_id: int) -> dict[str, Any]:
     """Return a single player by id, or 404 if it does not exist."""
     return _players.get_player(player_id)
+
+
+@router.get(
+    "/{player_id}/performance",
+    response_model=list[PlayerPerformanceResponse],
+    summary="List a player's match-by-match performance",
+)
+def list_player_performance(player_id: int) -> list[dict[str, Any]]:
+    """Return the player's historical performance rows (recent form).
+
+    Thin read-only wrapper over ``PerformanceService`` so the UI can show the
+    real runs/wickets/catches/sixes/fantasy-points numbers instead of guessing.
+    """
+    # Confirm the player exists first so an unknown id is a clean 404.
+    _players.get_player(player_id)
+    return _performance.get_player_performance(player_id)
 
 
 @router.post("", response_model=PlayerResponse, status_code=201, summary="Create a player")
