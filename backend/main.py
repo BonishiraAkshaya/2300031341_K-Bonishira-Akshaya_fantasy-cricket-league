@@ -1,15 +1,27 @@
 """FastAPI application entrypoint for the AI-Powered Fantasy Cricket League System.
 
-Phase 2 scope: the app boots, CORS is configured, Swagger UI (/docs) is
-reachable, and /api/health reports database connectivity. Business routes
-(auth, players, teams, AI, admin) are added in later phases.
+Phase 3 scope: the app boots, CORS is configured, Swagger UI (/docs) is
+reachable, /api/health reports database connectivity, and the DAO-backed REST
+routes (users, players, matches, teams) are registered. Authentication, the
+Service Layer and the AI features are added in later phases.
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from config import settings
+from dao.exceptions import (
+    ConstraintViolationError,
+    DAOError,
+    DatabaseConnectionError,
+    DatabaseError,
+    DuplicateRecordError,
+    ForeignKeyViolationError,
+    RecordNotFoundError,
+)
 from database.health import check_database
+from routes import matches, players, teams, users
 
 app = FastAPI(
     title="AI-Powered Fantasy Cricket League System",
@@ -28,6 +40,26 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# --- DAO error -> HTTP status mapping ---------------------------------------
+# The DAO layer raises storage-agnostic exceptions; turning them into HTTP
+# responses is this (web) layer's responsibility. Keeping the mapping here
+# means the routes stay thin and the DAO stays free of HTTP concerns.
+_DAO_STATUS: dict[type[DAOError], int] = {
+    RecordNotFoundError: 404,
+    DuplicateRecordError: 409,
+    ForeignKeyViolationError: 400,
+    ConstraintViolationError: 400,
+    DatabaseConnectionError: 503,
+    DatabaseError: 500,
+}
+
+
+@app.exception_handler(DAOError)
+async def dao_error_handler(request: Request, exc: DAOError) -> JSONResponse:
+    """Convert any DAO exception into a meaningful JSON HTTP error."""
+    status_code = _DAO_STATUS.get(type(exc), 500)
+    return JSONResponse(status_code=status_code, content={"detail": str(exc)})
 
 
 @app.get("/", tags=["Health"], summary="API root")
@@ -49,3 +81,10 @@ def health() -> dict:
     database does not make the whole app look dead.
     """
     return {"status": "healthy", "database": check_database()}
+
+
+# --- Routers ----------------------------------------------------------------
+app.include_router(users.router)
+app.include_router(players.router)
+app.include_router(matches.router)
+app.include_router(teams.router)
