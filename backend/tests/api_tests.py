@@ -60,7 +60,16 @@ def main() -> int:
         "/api/players/{player_id}",
         "/api/matches",
         "/api/matches/{match_id}",
+        "/api/teams",
         "/api/teams/{team_id}",
+        "/api/teams/{team_id}/validate",
+        "/api/teams/{team_id}/players",
+        "/api/teams/{team_id}/players/{player_id}",
+        "/api/teams/{team_id}/captain",
+        "/api/teams/{team_id}/vice-captain",
+        "/api/auth/register",
+        "/api/auth/login",
+        "/api/auth/me",
     ]:
         record(f"OpenAPI registers {path}", path in paths)
 
@@ -120,8 +129,10 @@ def main() -> int:
 
     # --- 5. Teams -----------------------------------------------------------
     print("\n5. Team endpoints")
-    record("GET invalid team id -> 404",
-           client.get("/api/teams/99999999").status_code == 404)
+    # Phase 4: team endpoints require authentication, so an unauthenticated
+    # request is rejected before the team id is looked up.
+    record("GET team without auth -> 401",
+           client.get("/api/teams/99999999").status_code == 401)
 
     # --- 6. Write path + error mapping --------------------------------------
     print("\n6. Write path and error mapping")
@@ -139,10 +150,12 @@ def main() -> int:
         })
         record("POST /api/players invalid role -> 422", r.status_code == 422)
 
+        # Phase 4: creating a team now requires authentication and takes the
+        # owner from the JWT, so an unauthenticated request is rejected (401).
         r = client.post("/api/teams", json={
-            "user_id": 99999999, "match_id": 1, "team_name": "Bad FK",
+            "match_id": 1, "team_name": "Unauthenticated",
         })
-        record("POST /api/teams invalid user -> 400", r.status_code == 400)
+        record("POST /api/teams without auth -> 401", r.status_code == 401)
     finally:
         if created_player_id is not None:
             # Clean up via the data layer so the seed data stays intact.

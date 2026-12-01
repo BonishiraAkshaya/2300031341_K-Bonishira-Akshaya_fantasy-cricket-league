@@ -1,43 +1,32 @@
-"""Player routes (thin HTTP layer).
+"""Player routes (thin HTTP layer -> PlayerService -> PlayerDAO)."""
 
-Phase 3 scaffold: these endpoints call the DAO directly so the data-access
-layer can be exercised. The Service Layer (Phase 4) will be inserted between
-the routes and the DAOs.
-"""
+from typing import Any
 
 from fastapi import APIRouter
 
-from dao.exceptions import RecordNotFoundError
-from dao.player_dao import PlayerDAO
 from schemas.player import PlayerCreate, PlayerResponse
+from services import PlayerService
 
 router = APIRouter(prefix="/api/players", tags=["Players"])
 
-_player_dao = PlayerDAO()
+_players = PlayerService()
 
 
 @router.get("", response_model=list[PlayerResponse], summary="List / filter players")
-def list_players(role: str | None = None, search: str | None = None) -> list[dict]:
+def list_players(role: str | None = None, search: str | None = None) -> list[dict[str, Any]]:
     """Return players, optionally filtered by ``role`` or name ``search`` text."""
-    if role:
-        return _player_dao.get_players_by_role(role)
-    if search:
-        return _player_dao.search_players(search)
-    return _player_dao.get_all_players()
+    return _players.list_players(role=role, search=search)
 
 
 @router.get("/{player_id}", response_model=PlayerResponse, summary="Get a player")
-def get_player(player_id: int) -> dict:
+def get_player(player_id: int) -> dict[str, Any]:
     """Return a single player by id, or 404 if it does not exist."""
-    player = _player_dao.get_player_by_id(player_id)
-    if player is None:
-        raise RecordNotFoundError(f"player {player_id} not found")
-    return player
+    return _players.get_player(player_id)
 
 
 @router.post("", response_model=PlayerResponse, status_code=201, summary="Create a player")
-def create_player(payload: PlayerCreate) -> dict:
-    """Create a player (used to exercise the DAO write path)."""
-    return _player_dao.create_player(
+def create_player(payload: PlayerCreate) -> dict[str, Any] | None:
+    """Create a player (reference data)."""
+    return _players.create_player(
         payload.name, payload.role, payload.price, payload.country
     )

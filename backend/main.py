@@ -1,9 +1,10 @@
 """FastAPI application entrypoint for the AI-Powered Fantasy Cricket League System.
 
-Phase 3 scope: the app boots, CORS is configured, Swagger UI (/docs) is
-reachable, /api/health reports database connectivity, and the DAO-backed REST
-routes (users, players, matches, teams) are registered. Authentication, the
-Service Layer and the AI features are added in later phases.
+Phase 4 scope: the layered architecture is now
+React -> FastAPI Routes -> Service Layer -> DAO/Repository -> Supabase.
+Authentication (hashed passwords + JWT) and the core fantasy business logic
+(team composition, scoring, leaderboards) are implemented. AI/ML features and
+the React UI are added in later phases.
 """
 
 from fastapi import FastAPI, Request
@@ -21,7 +22,8 @@ from dao.exceptions import (
     RecordNotFoundError,
 )
 from database.health import check_database
-from routes import matches, players, teams, users
+from exceptions import AppError
+from routes import auth, matches, players, teams, users
 
 app = FastAPI(
     title="AI-Powered Fantasy Cricket League System",
@@ -62,6 +64,14 @@ async def dao_error_handler(request: Request, exc: DAOError) -> JSONResponse:
     return JSONResponse(status_code=status_code, content={"detail": str(exc)})
 
 
+@app.exception_handler(AppError)
+async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
+    """Convert a Service Layer business error into a meaningful JSON response."""
+    return JSONResponse(
+        status_code=exc.status_code, content={"detail": str(exc)}
+    )
+
+
 @app.get("/", tags=["Health"], summary="API root")
 def root() -> dict:
     """Simple root endpoint used to confirm the API is running."""
@@ -84,6 +94,7 @@ def health() -> dict:
 
 
 # --- Routers ----------------------------------------------------------------
+app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(players.router)
 app.include_router(matches.router)
