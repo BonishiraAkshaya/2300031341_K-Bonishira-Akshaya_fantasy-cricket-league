@@ -1,0 +1,41 @@
+player_id,name,role,price,country
+1,Dev Verma,Batsman,9.5,South Africa
+2,Arjun Steyn,Batsman,7.5,Sri Lanka
+3,Aditya Hughes,Batsman,8.0,India
+4,Ryan Ahmed,Batsman,8.0,New Zealand
+5,Aarav Wilson,Batsman,9.0,Pakistan
+6,Harry Perera,Batsman,8.0,Sri Lanka
+7,Kiran Latham,Batsman,8.0,India
+8,Ryan Rao,Batsman,10.0,Sri Lanka
+9,Sam Astle,Batsman,9.5,Pakistan
+10,Ishaan Patel,Batsman,9.0,New Zealand
+11,James Kohli,Batsman,8.5,West Indies
+12,Nikhil Wilson,Batsman,8.5,South Africa
+13,Ishaan Latham,Bowler,8.5,South Africa
+14,Faisal Dawson,Bowler,9.5,South Africa
+15,Vihaan Marsh,Bowler,9.0,Pakistan
+16,Ishaan Hughes,Bowler,9.0,Pakistan
+17,Yusuf Malik,Bowler,9.0,West Indies
+18,Liam Bell,Bowler,8.5,New Zealand
+19,Tariq Southee,Bowler,7.5,South Africa
+20,Liam Boucher,Bowler,8.0,India
+21,Noah Wilson,Bowler,9.0,Sri Lanka
+22,Faisal Khan,Bowler,8.5,West Indies
+23,Nathan Sharma,All-Rounder,9.0,Australia
+24,Ryan Dawson,All-Rounder,9.5,Pakistan
+25,Tariq Wilson,All-Rounder,8.5,New Zealand
+26,Oliver Boucher,All-Rounder,9.5,New Zealand
+27,Owen Latham,All-Rounder,7.5,Pakistan
+28,Ryan Miller,All-Rounder,10.0,Pakistan
+29,Dev Jayasuriya,All-Rounder,9.5,New Zealand
+30,Mason Boult,All-Rounder,10.0,Australia
+31,Ishaan Steyn,All-Rounder,9.5,England
+32,Nathan Wilson,All-Rounder,8.0,Sri Lanka
+33,Ryan Walker,Wicket-Keeper,8.5,Sri Lanka
+34,Nikhil Hussain,Wicket-Keeper,8.5,West Indies
+35,James Nair,Wicket-Keeper,7.5,South Africa
+36,Aarav Nair,Wicket-Keeper,8.5,India
+37,Kabir Perera,Wicket-Keeper,6.5,South Africa
+38,Yusuf Hughes,Wicket-Keeper,8.0,West Indies
+39,Ravi Ahmed,Wicket-Keeper,7.0,Australia
+40,Kiran Raza,Wicket-Keeper,7.5,India

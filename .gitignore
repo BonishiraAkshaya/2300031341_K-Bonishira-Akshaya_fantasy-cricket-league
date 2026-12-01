@@ -1,0 +1,33 @@
+# ---- Environment ----
+.env
+.env.local
+.env.*.local
+.env.txt
+
+# ---- Python / FastAPI ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+env/
+.pytest_cache/
+.mypy_cache/
+*.log
+
+# ---- Node / React ----
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+
+# ---- ML artifacts ----
+backend/ai/models/*.joblib
+backend/ai/models/*.pkl
+
+# ---- Editors / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,9 @@
+match_id,team_a,team_b,match_date,status,venue
+1,Kolkata Kings,Mumbai Mavericks,2026-11-02 14:00:00+00,COMPLETED,Central Park Arena
+2,Punjab Pumas,Goa Gladiators,2026-11-06 14:00:00+00,COMPLETED,Harbour Oval
+3,Hyderabad Hurricanes,Delhi Dynamos,2026-11-10 14:00:00+00,COMPLETED,National Stadium
+4,Indore Invincibles,Lucknow Lions,2026-11-15 14:00:00+00,COMPLETED,Central Park Arena
+5,Ahmedabad Avengers,Bengaluru Blasters,2026-11-20 14:00:00+00,COMPLETED,Coastal Stadium
+6,Jaipur Jaguars,Pune Pioneers,2026-12-06 14:00:00+00,UPCOMING,National Stadium
+7,Vizag Vipers,Nagpur Nighthawks,2026-12-09 14:00:00+00,UPCOMING,National Stadium
+8,Surat Stallions,Chennai Chargers,2026-12-13 14:00:00+00,UPCOMING,Hilltop Ground
