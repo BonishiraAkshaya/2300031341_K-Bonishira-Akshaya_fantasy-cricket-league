@@ -4,6 +4,9 @@ from schemas.ai import (
     PlayerPredictionResponse,
     PlayerRiskResponse,
     PredictionRequest,
+    RecommendationRequest,
+    RecommendedPlayer,
+    TeamRecommendationResponse,
 )
 from schemas.auth import LoginRequest, RegisterRequest, TokenResponse
 from schemas.match import MatchCreate, MatchResponse
@@ -51,4 +54,7 @@ __all__ = [
     "PredictionRequest",
     "PlayerPredictionResponse",
     "PlayerRiskResponse",
+    "RecommendationRequest",
+    "RecommendedPlayer",
+    "TeamRecommendationResponse",
 ]

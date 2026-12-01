@@ -239,11 +239,19 @@ class TeamService:
 
     # --- validation ----------------------------------------------------------
 
-    def validate_team(self, team_id: int, user_id: int) -> dict[str, Any]:
-        """Return a structured validity report for a fantasy team."""
-        self._get_owned_team(team_id, user_id)
-        selected = self._load_selected(team_id)
-        total, role_counts = self._summarize(selected)
+    @classmethod
+    def validate_selection(cls, selected: list[dict[str, Any]]) -> dict[str, Any]:
+        """Return a structured validity report for a candidate selection.
+
+        The SAME composition rules are applied whether the players come from a
+        persisted fantasy team (see :meth:`validate_team`) or from elsewhere
+        (e.g. the Phase 6 AI recommendation). Extracting the rules here means
+        they are defined once and can never drift between the two callers.
+
+        ``selected`` is a list of dicts that must expose ``player_id``, ``name``,
+        ``role``, ``price``, ``is_captain`` and ``is_vice_captain``.
+        """
+        total, role_counts = cls._summarize(selected)
         errors: list[str] = []
 
         if len(selected) != settings.TEAM_SIZE:
@@ -293,3 +301,9 @@ class TeamService:
             "role_summary": role_counts,
             "errors": errors,
         }
+
+    def validate_team(self, team_id: int, user_id: int) -> dict[str, Any]:
+        """Return a structured validity report for a fantasy team."""
+        self._get_owned_team(team_id, user_id)
+        selected = self._load_selected(team_id)
+        return self.validate_selection(selected)

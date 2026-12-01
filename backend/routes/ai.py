@@ -1,6 +1,6 @@
 """AI routes (thin HTTP layer -> AIService -> AI module + DAOs).
 
-All three endpoints require authentication (the same JWT dependency used by the
+Every endpoint requires authentication (the same JWT dependency used by the
 Phase 4 team endpoints). No business logic or model code lives here -- the route
 just validates the payload shape and forwards to ``AIService``.
 """
@@ -14,6 +14,8 @@ from schemas.ai import (
     PlayerPredictionResponse,
     PlayerRiskResponse,
     PredictionRequest,
+    RecommendationRequest,
+    TeamRecommendationResponse,
 )
 from services import AIService
 
@@ -55,3 +57,13 @@ def get_prediction(player_id: int, match_id: int) -> dict[str, Any]:
 def get_risk(player_id: int, match_id: int | None = None) -> dict[str, Any]:
     """Return the player's form metrics and explainable risk level."""
     return _ai.get_player_risk(player_id, match_id)
+
+
+@router.post(
+    "/recommend-team",
+    response_model=TeamRecommendationResponse,
+    summary="Recommend an optimal fantasy team for a match",
+)
+def recommend_team(payload: RecommendationRequest) -> dict[str, Any]:
+    """Return a validated fantasy-team recommendation (not saved automatically)."""
+    return _ai.recommend_team(payload.match_id)

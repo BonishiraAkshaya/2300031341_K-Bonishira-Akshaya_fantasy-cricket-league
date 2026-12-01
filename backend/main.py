@@ -1,9 +1,10 @@
 """FastAPI application entrypoint for the AI-Powered Fantasy Cricket League System.
 
-Phase 5 scope: the layered architecture is now
+Phase 5/6 scope: the layered architecture is
 React -> FastAPI Routes -> Service Layer -> AI Service / DAO -> Supabase.
-On top of the Phase 4 auth + fantasy business logic, players now get ML-based
-fantasy-point predictions, an explainable risk level and a form indicator
+On top of the Phase 4 auth + fantasy business logic, players get ML-based
+fantasy-point predictions, an explainable risk level and a form indicator, and
+the system can recommend an optimal, rules-compliant fantasy XI for a match
 (``/api/ai/...``). The React UI is added in a later phase.
 """
 

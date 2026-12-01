@@ -1,10 +1,12 @@
-# AI/ML Design — Player Prediction & Risk Analysis
+# AI/ML Design — Player Prediction, Risk & Team Recommendation
 
-**AI-Powered Fantasy Cricket League System** — Phase 5.
+**AI-Powered Fantasy Cricket League System** — Phase 5 (prediction & risk) and
+Phase 6 (fantasy-team recommendation).
 
 This document describes the AI/ML foundation: how a player's **future fantasy
 points** are predicted from their **historical performance**, how the result is
-turned into an explainable **risk level**, and how all of it fits into the
+turned into an explainable **risk level**, and how the project turns those
+predictions into an **optimal, rules-compliant fantasy XI** — all within the
 existing layered architecture.
 
 ## 1. Where the AI lives
@@ -155,13 +157,14 @@ with a `.gitkeep`.
 
 ## 10. API endpoints
 
-All three require a valid JWT (`Authorization: Bearer <token>`).
+All endpoints require a valid JWT (`Authorization: Bearer <token>`).
 
 | Method | Path | Purpose |
 |--------|------|---------|
 | `POST` | `/api/ai/predict-player` | Predict, store and return a player's fantasy points |
 | `GET` | `/api/ai/player/{player_id}/prediction/{match_id}` | Latest stored prediction |
 | `GET` | `/api/ai/player/{player_id}/risk` | Form metrics + risk level |
+| `POST` | `/api/ai/recommend-team` | Recommend a validated fantasy XI for a match (Phase 6) |
 
 Error handling: player/match not found → `404`; insufficient history → `400`;
 model not trained → `503`; invalid payload → `422`; missing/invalid token →
@@ -175,13 +178,161 @@ model not trained → `503`; invalid payload → `422`; missing/invalid token �
 | `backend/ai/model.py` | Train, evaluate, persist, retrain |
 | `backend/ai/predictor.py` | Load the model and serve predictions |
 | `backend/ai/risk.py` | Form metrics + risk classification |
+| `backend/ai/recommender.py` | Phase 6 scoring, XI construction, captain/VC selection |
 | `backend/services/ai_service.py` | Coordination / validation / persistence |
 | `backend/routes/ai.py` | HTTP endpoints |
 | `backend/schemas/ai.py` | Request/response schemas |
 | `backend/tests/ai_tests.py` | Phase 5 tests |
+| `backend/tests/recommendation_tests.py` | Phase 6 tests |
 
-## 12. Out of scope (future phases)
+---
 
-React UI, AI chatbot, AI team recommendation, automatic captain/vice-captain
-selection, live cricket data, deep learning, external LLM integration,
-notifications, mobile app and deployment are **not** part of Phase 5.
+# Phase 6 — AI Fantasy Team Recommendation
+
+The recommendation engine turns the Phase 5 player predictions into a **complete,
+valid fantasy XI** for a chosen match. It is deliberately simple and fully
+explainable: a transparent scoring formula plus a feasibility-checked greedy
+search. There is **no** chatbot, external LLM, genetic algorithm,
+linear-programming solver or deep learning.
+
+## 12. Recommendation flow
+
+```text
+User selects match
+   -> validate match + model available
+   -> evaluate every player who has history (predicted points, form, risk)   [Phase 5]
+   -> score each player (recommendation_score)
+   -> build the best VALID XI under the existing rules
+   -> choose captain and vice-captain from that XI
+   -> verify the result with TeamService.validate_selection
+   -> return the recommendation + explanation (nothing is saved)
+```
+
+`AIService.recommend_team()` orchestrates this, reusing the Phase 5 predictor and
+risk modules for evaluation and the Phase 4 rules for validation. The route
+(`POST /api/ai/recommend-team`) stays thin.
+
+## 13. Recommendation score
+
+Every component is **normalised to `[0, 1]` against the best candidate** so the
+existing config weights (which sum to `1.0`) combine them on a common scale:
+
+```text
+points_norm = predicted_points        / max(predicted_points)
+form_norm   = recent_average_points   / max(recent_average_points)
+value_norm  = (predicted_points/price) / max(predicted_points/price)
+consistency = consistency_score                          (already in [0, 1])
+
+base_score = 100 * (
+      AI_WEIGHT_PREDICTED_POINTS * points_norm     # 0.40
+    + AI_WEIGHT_RECENT_FORM      * form_norm       # 0.25
+    + AI_WEIGHT_CONSISTENCY      * consistency     # 0.20
+    + AI_WEIGHT_VALUE            * value_norm      # 0.15
+)
+
+recommendation_score = base_score * RISK_FACTOR[risk_level]
+```
+
+The four weights are the **existing `AI_WEIGHT_*` values from `config.py`** — no
+new arbitrary numbers are introduced. `RISK_FACTOR` is `LOW = 1.00`,
+`MEDIUM = 0.95`, `HIGH = 0.85`.
+
+## 14. How risk affects recommendations
+
+Risk **reduces but never removes** a player's contribution: a HIGH-risk player
+loses only 15% of their score, so a high-predicted-points player can still be
+recommended (as the Phase 6 spec requires). The bounded multiplier keeps the
+engine focused on expected points while still preferring reliability when scores
+are close.
+
+The **overall team risk** is a transparent rule over the XI:
+
+| Condition | Overall risk |
+|-----------|--------------|
+| 4 or more HIGH-risk players | **HIGH** |
+| at least 1 HIGH, or 4+ MEDIUM | **MEDIUM** |
+| otherwise | **LOW** |
+
+## 15. Budget and role constraints
+
+`build_xi()` is a **feasibility-checked greedy**:
+
+1. It first proves a valid team is possible (enough players per role and the
+   cheapest valid XI fits the budget), raising `InsufficientPlayersError`
+   otherwise.
+2. Candidates are visited **best-score first**. A player is only taken when the
+   team can **still be completed validly** from that point — enough remaining
+   slots for the unmet role minimums, and enough budget for the cheapest possible
+   completion. This guarantees a valid team whenever one exists and prefers the
+   **best valid team** over the best unrestricted one.
+
+The final XI is passed through `TeamService.validate_selection()` — the **same**
+rules used by the team endpoints — so there is one source of truth for: exactly
+`TEAM_SIZE` players, `FANTASY_BUDGET`, `ROLE_LIMITS` (min & max per role), no
+duplicates, exactly one captain and one vice-captain, and different
+captain/vice-captain.
+
+## 16. Captain and vice-captain
+
+The captain is the selected player with the **highest predicted points**; ties
+are broken by consistency (lower risk) then recent form. The vice-captain is the
+**next strongest** player by the same ranking. Both always come from the XI and
+are guaranteed to differ. The response includes a `captain_reason` and
+`vice_captain_reason` generated from the actual numbers, and notes that the
+captain contributes `CAPTAIN_MULTIPLIER` (2.0×) and the vice-captain
+`VICE_CAPTAIN_MULTIPLIER` (1.5×) when scoring is applied.
+
+## 17. Example recommendation
+
+Actual output for seed match **6 (Jaipur Jaguars vs Pune Pioneers)**:
+
+```json
+{
+  "match_id": 6,
+  "total_cost": 93.0,
+  "remaining_budget": 7.0,
+  "predicted_total_points": 774.57,
+  "captain_id": 30,
+  "vice_captain_id": 31,
+  "overall_risk": "LOW",
+  "role_summary": {"Wicket-Keeper": 1, "Batsman": 3, "All-Rounder": 4, "Bowler": 3}
+}
+```
+
+A sample selected player entry:
+
+```json
+{
+  "player_id": 30,
+  "name": "Mason Boult",
+  "role": "All-Rounder",
+  "price": 10.0,
+  "predicted_points": 85.68,
+  "risk_level": "LOW",
+  "recommendation_score": 90.92,
+  "reason": "Strong predicted 85.7 points with consistent recent form and low risk."
+}
+```
+
+`predicted_total_points` is the plain sum of the XI's predicted points (the
+captain/vice-captain multipliers are described in the explanation text, not
+folded into this total).
+
+## 18. Current dataset limitations
+
+* **Candidates are all players.** The schema has no per-match squad table, so
+  every player with historical data is a candidate for every match — not only
+  the eleven who will actually play.
+* **Small, sample history.** Each player has at most 5 historical matches, so
+  the underlying model is a pipeline demonstration (R² ≈ 0.12), not a precise
+  forecaster.
+* **No guarantees.** Recommendations are based on **historical/sample data** and
+  are **not** guaranteed predictions of a real match outcome.
+* **Nothing is saved.** The endpoint returns a suggestion only; the user still
+  creates their team through the normal Phase 4 team workflow.
+
+## 19. Out of scope
+
+React UI, AI chatbot, external LLM, live cricket data, deep learning,
+notifications, mobile app, deployment, genetic algorithms and
+linear-programming solvers are **not** part of Phase 5/6.

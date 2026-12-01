@@ -142,3 +142,18 @@ class PredictionFailedError(AppError):
 
     status_code = 500
     default_message = "the prediction could not be generated"
+
+
+# --- AI team recommendation failures (Phase 6) -----------------------------
+
+class InsufficientPlayersError(BusinessRuleError):
+    """There are not enough eligible players to build a valid fantasy team."""
+
+    default_message = "there are not enough eligible players to recommend a team"
+
+
+class RecommendationFailedError(AppError):
+    """An internally-generated recommendation did not pass team validation."""
+
+    status_code = 500
+    default_message = "the team recommendation could not be generated"
