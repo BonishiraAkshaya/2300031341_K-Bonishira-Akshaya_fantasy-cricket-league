@@ -1,0 +1,2 @@
+# Keeps the models/ directory in git while the generated *.pkl bundles
+# themselves stay ignored (see .gitignore: backend/ai/models/*.pkl).

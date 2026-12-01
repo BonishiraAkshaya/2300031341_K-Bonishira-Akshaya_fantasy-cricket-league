@@ -116,3 +116,29 @@ class CaptainViceCaptainConflictError(BusinessRuleError):
 
 class IncompleteTeamError(BusinessRuleError):
     default_message = "the fantasy team is incomplete"
+
+
+# --- AI / prediction failures (Phase 5) ------------------------------------
+
+class InsufficientHistoryError(BusinessRuleError):
+    """A prediction was requested but the player has too little history."""
+
+    default_message = "insufficient historical data to make a prediction"
+
+
+class ModelUnavailableError(AppError):
+    """The prediction model has not been trained / cannot be loaded."""
+
+    status_code = 503
+    default_message = "the prediction model is unavailable"
+
+
+class PredictionNotFoundError(NotFoundError):
+    default_message = "prediction not found"
+
+
+class PredictionFailedError(AppError):
+    """The model ran but a prediction could not be produced or stored."""
+
+    status_code = 500
+    default_message = "the prediction could not be generated"

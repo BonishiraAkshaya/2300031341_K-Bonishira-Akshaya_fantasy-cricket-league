@@ -1,5 +1,10 @@
 """Pydantic request/response schemas."""
 
+from schemas.ai import (
+    PlayerPredictionResponse,
+    PlayerRiskResponse,
+    PredictionRequest,
+)
 from schemas.auth import LoginRequest, RegisterRequest, TokenResponse
 from schemas.match import MatchCreate, MatchResponse
 from schemas.performance import PlayerPerformanceCreate, PlayerPerformanceResponse
@@ -43,4 +48,7 @@ __all__ = [
     "PointsResponse",
     "PredictionCreate",
     "PredictionResponse",
+    "PredictionRequest",
+    "PlayerPredictionResponse",
+    "PlayerRiskResponse",
 ]
