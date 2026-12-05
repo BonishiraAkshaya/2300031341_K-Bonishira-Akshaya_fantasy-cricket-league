@@ -86,7 +86,7 @@ export default function PlayerDetailModal({ player, matchId, risk: providedRisk,
             <div>
               <h3 className="modal__title">{player.name}</h3>
               <p className="modal__subtitle">
-                {player.role} · ₹{player.price} · {player.country}
+                {player.role} · {player.price} Credits · {player.country}
               </p>
             </div>
           </div>

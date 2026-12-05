@@ -17,7 +17,7 @@ import * as api from '../api'
 import { normalizeError } from '../api/client'
 import PlayerDetailModal from '../components/PlayerDetailModal'
 import { EmptyState, ErrorState, Loading, RiskBadge, RoleTag, StatusBadge } from '../components/ui'
-import { formatCurrency, formatDateTime, formatNumber } from '../utils/format'
+import { formatCredits, formatDateTime, formatNumber } from '../utils/format'
 
 const ROLES = ['', 'Batsman', 'Bowler', 'All-Rounder', 'Wicket-Keeper']
 
@@ -190,7 +190,7 @@ export default function MatchDetail() {
                         <div className="muted small">{player.country}</div>
                       </td>
                       <td><RoleTag role={player.role} /></td>
-                      <td className="num">{formatCurrency(player.price)}</td>
+                      <td className="num">{formatCredits(player.price)}</td>
                       <td><RiskBadge level={risk?.risk_level} /></td>
                       <td className="num">
                         {risk?.predicted_points != null

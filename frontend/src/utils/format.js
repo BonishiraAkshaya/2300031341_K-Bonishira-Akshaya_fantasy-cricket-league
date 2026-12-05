@@ -1,6 +1,6 @@
 /**
  * Tiny formatting helpers used across pages. Kept in one place so date and
- * currency formatting stay consistent (no business logic here).
+ * credit formatting stay consistent (no business logic here).
  */
 
 export function formatDateTime(value) {
@@ -16,10 +16,14 @@ export function formatDateTime(value) {
   })
 }
 
-export function formatCurrency(value) {
+/**
+ * Fantasy credits -- the app's in-game budget/player-price unit. Rendered as a
+ * plain number followed by the "Credits" label, e.g. `9 Credits`.
+ */
+export function formatCredits(value) {
   const number = Number(value)
-  if (Number.isNaN(number)) return '₹0'
-  return `₹${number.toFixed(2).replace(/\.00$/, '')}`
+  if (Number.isNaN(number)) return '0 Credits'
+  return `${number.toFixed(2).replace(/\.00$/, '')} Credits`
 }
 
 export function formatNumber(value, digits = 2) {

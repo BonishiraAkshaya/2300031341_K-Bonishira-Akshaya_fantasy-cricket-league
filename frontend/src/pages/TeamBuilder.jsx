@@ -20,7 +20,7 @@ import { Link, useParams } from 'react-router-dom'
 import * as api from '../api'
 import { normalizeError } from '../api/client'
 import { Alert, Avatar, EmptyState, ErrorState, Loading, RoleTag, StatCard } from '../components/ui'
-import { formatCurrency } from '../utils/format'
+import { formatCredits, formatNumber } from '../utils/format'
 
 const ROLES = ['', 'Batsman', 'Bowler', 'All-Rounder', 'Wicket-Keeper']
 
@@ -259,12 +259,12 @@ export default function TeamBuilder() {
             />
             <StatCard
               icon="wallet"
-              value={`${formatCurrency(budgetUsed)} / ${formatCurrency(budget)}`}
+              value={`${formatNumber(budgetUsed)} / ${formatCredits(budget)}`}
               label="Budget used"
             />
             <StatCard
               icon="wallet"
-              value={formatCurrency(remaining)}
+              value={formatCredits(remaining)}
               label="Remaining"
               valueClassName={remaining < 0 ? 'stat-card__value--danger' : ''}
             />
@@ -339,7 +339,7 @@ export default function TeamBuilder() {
                             {player.is_vice_captain && <span className="tag tag--vc">VC</span>}
                           </span>
                           <div className="muted small">
-                            <RoleTag role={player.role} /> {formatCurrency(player.price)}
+                            <RoleTag role={player.role} /> {formatCredits(player.price)}
                           </div>
                         </div>
                       </div>
@@ -414,7 +414,7 @@ export default function TeamBuilder() {
                           <div className="player-row__text">
                             <strong>{player.name}</strong>
                             <div className="muted small">
-                              <RoleTag role={player.role} /> {formatCurrency(player.price)}
+                              <RoleTag role={player.role} /> {formatCredits(player.price)}
                             </div>
                           </div>
                         </div>

@@ -11,7 +11,7 @@ import { Link, useParams } from 'react-router-dom'
 import * as api from '../api'
 import { normalizeError } from '../api/client'
 import { Alert, Avatar, ErrorState, Loading, RoleTag, StatCard } from '../components/ui'
-import { formatCurrency, formatDateTime, formatNumber } from '../utils/format'
+import { formatCredits, formatDateTime, formatNumber } from '../utils/format'
 
 export default function TeamDetail() {
   const { teamId } = useParams()
@@ -98,7 +98,7 @@ export default function TeamDetail() {
         <StatCard icon="player" value={team.players.length} label="Players" />
         <StatCard
           icon="wallet"
-          value={formatCurrency(team.validation?.budget_used ?? 0)}
+          value={formatCredits(team.validation?.budget_used ?? 0)}
           label="Budget used"
         />
         <StatCard icon="target" value={team.captain || '—'} label="Captain" />
@@ -146,7 +146,7 @@ export default function TeamDetail() {
                     </div>
                   </td>
                   <td><RoleTag role={player.role} /></td>
-                  <td className="num">{formatCurrency(player.price)}</td>
+                  <td className="num">{formatCredits(player.price)}</td>
                   <td>
                     {player.is_captain && <span className="tag tag--captain">Captain</span>}
                     {player.is_vice_captain && <span className="tag tag--vc">Vice-captain</span>}

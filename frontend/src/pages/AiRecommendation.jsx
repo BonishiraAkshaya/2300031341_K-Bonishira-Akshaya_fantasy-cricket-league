@@ -26,7 +26,7 @@ import {
   RoleTag,
   StatCard,
 } from '../components/ui'
-import { formatCurrency, formatNumber } from '../utils/format'
+import { formatCredits, formatNumber } from '../utils/format'
 
 export default function AiRecommendation() {
   const { matchId } = useParams()
@@ -93,13 +93,13 @@ export default function AiRecommendation() {
             <StatCard
               icon="wallet"
               tone="ai"
-              value={formatCurrency(recommendation.total_cost)}
+              value={formatCredits(recommendation.total_cost)}
               label="Total cost"
             />
             <StatCard
               icon="wallet"
               tone="ai"
-              value={formatCurrency(recommendation.remaining_budget)}
+              value={formatCredits(recommendation.remaining_budget)}
               label="Remaining budget"
             />
             <StatCard
@@ -174,7 +174,7 @@ export default function AiRecommendation() {
                           </div>
                         </td>
                         <td><RoleTag role={player.role} /></td>
-                        <td className="num">{formatCurrency(player.price)}</td>
+                        <td className="num">{formatCredits(player.price)}</td>
                         <td className="num">{formatNumber(player.predicted_points)}</td>
                         <td className="num">{formatNumber(player.recommendation_score)}</td>
                         <td><RiskBadge level={player.risk_level} /></td>
