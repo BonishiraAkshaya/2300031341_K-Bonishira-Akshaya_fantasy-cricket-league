@@ -7,6 +7,11 @@
  *   - the latest stored prediction if one exists, otherwise an optional
  *     "Generate prediction" button that calls POST /api/ai/predict-player.
  *
+ * The parent page already loads each player's risk, so it is passed in via the
+ * `risk` prop and reused here -- the risk endpoint is NOT requested again when
+ * opening the modal. Only the extra data the modal adds (prediction and recent
+ * performance) is fetched, and only when it is not already available.
+ *
  * All numbers come from the backend; nothing is calculated or invented here.
  */
 import { useEffect, useState } from 'react'
@@ -14,8 +19,8 @@ import * as api from '../api'
 import { normalizeError } from '../api/client'
 import { Alert, Loading, RiskBadge } from './ui'
 
-export default function PlayerDetailModal({ player, matchId, onClose }) {
-  const [risk, setRisk] = useState(null)
+export default function PlayerDetailModal({ player, matchId, risk: providedRisk, onClose }) {
+  const [risk, setRisk] = useState(providedRisk ?? null)
   const [prediction, setPrediction] = useState(null)
   const [performance, setPerformance] = useState([])
   const [loading, setLoading] = useState(true)
@@ -28,8 +33,12 @@ export default function PlayerDetailModal({ player, matchId, onClose }) {
       setLoading(true)
       setError('')
       try {
+        // Reuse the risk the parent already loaded; only call the endpoint when
+        // the parent has not provided it (e.g. it had not loaded yet).
         const [riskData, predictionData, performanceData] = await Promise.all([
-          api.getPlayerRisk(player.player_id, matchId),
+          providedRisk != null
+            ? Promise.resolve(providedRisk)
+            : api.getPlayerRisk(player.player_id, matchId),
           api.getPrediction(player.player_id, matchId).catch(() => null),
           api.getPlayerPerformance(player.player_id).catch(() => []),
         ])
@@ -47,7 +56,7 @@ export default function PlayerDetailModal({ player, matchId, onClose }) {
     return () => {
       active = false
     }
-  }, [player.player_id, matchId])
+  }, [player.player_id, matchId, providedRisk])
 
   const generatePrediction = async () => {
     setPredicting(true)

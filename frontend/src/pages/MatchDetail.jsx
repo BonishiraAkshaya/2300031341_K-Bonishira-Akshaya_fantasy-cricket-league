@@ -1,10 +1,12 @@
 /**
  * Match details / player selection (protected).
  *
- * Shows the match info and the full player pool. For each player we fetch the
- * backend's risk assessment (and any stored prediction it exposes) so the
- * table can show real risk levels and predicted points. Clicking a player opens
- * the detail modal for the full prediction/performance view.
+ * Shows the match info and the full player pool. The match and player list are
+ * loaded first and rendered immediately; each player's risk assessment is then
+ * streamed in progressively (small batches) so a slow risk call never blocks
+ * the table. Risk results are cached in the API layer, so reopening a player or
+ * revisiting the page does not request the same data again. Clicking a player
+ * opens the detail modal for the full prediction/performance view.
  *
  * All numbers come from the backend; React calculates nothing here.
  */
@@ -19,6 +21,11 @@ import { formatCurrency, formatDateTime, formatNumber } from '../utils/format'
 
 const ROLES = ['', 'Batsman', 'Bowler', 'All-Rounder', 'Wicket-Keeper']
 
+// How many risk requests are fired at once while loading progressively. Kept
+// small so the (single-instance) backend is never flooded with one request per
+// player all at the same time.
+const RISK_BATCH_SIZE = 5
+
 export default function MatchDetail() {
   const { matchId } = useParams()
 
@@ -31,9 +38,12 @@ export default function MatchDetail() {
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState(null)
 
+  // Load only the match + player list. The page renders as soon as these are
+  // available; risk data arrives separately (see the effect below).
   const load = async () => {
     setLoading(true)
     setError('')
+    setRisks({})
     try {
       const [matchData, playerData] = await Promise.all([
         api.getMatch(matchId),
@@ -41,19 +51,6 @@ export default function MatchDetail() {
       ])
       setMatch(matchData)
       setPlayers(playerData)
-
-      // Fetch risk for every player in parallel; failures are tolerated so one
-      // bad player never breaks the whole page.
-      const results = await Promise.allSettled(
-        playerData.map((p) => api.getPlayerRisk(p.player_id, matchId)),
-      )
-      const map = {}
-      results.forEach((result, index) => {
-        if (result.status === 'fulfilled') {
-          map[playerData[index].player_id] = result.value
-        }
-      })
-      setRisks(map)
     } catch (err) {
       setError(normalizeError(err))
     } finally {
@@ -65,6 +62,39 @@ export default function MatchDetail() {
     load()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [matchId])
+
+  // Progressively fetch each player's risk in small batches, merging results
+  // into state as each batch resolves. Failures are tolerated so one bad player
+  // never breaks the whole page.
+  useEffect(() => {
+    if (players.length === 0) return undefined
+    let active = true
+
+    async function run() {
+      for (let i = 0; i < players.length; i += RISK_BATCH_SIZE) {
+        if (!active) return
+        const batch = players.slice(i, i + RISK_BATCH_SIZE)
+        const results = await Promise.allSettled(
+          batch.map((p) => api.getPlayerRisk(p.player_id, matchId)),
+        )
+        if (!active) return
+        setRisks((prev) => {
+          const next = { ...prev }
+          results.forEach((result, index) => {
+            if (result.status === 'fulfilled') {
+              next[batch[index].player_id] = result.value
+            }
+          })
+          return next
+        })
+      }
+    }
+
+    run()
+    return () => {
+      active = false
+    }
+  }, [players, matchId])
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase()
@@ -189,6 +219,7 @@ export default function MatchDetail() {
         <PlayerDetailModal
           player={selected}
           matchId={matchId}
+          risk={risks[selected.player_id]}
           onClose={() => setSelected(null)}
         />
       )}

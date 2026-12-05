@@ -41,7 +41,10 @@ export function AuthProvider({ children }) {
 
   // React to an expired/invalid token anywhere in the app.
   useEffect(() => {
-    const onUnauthorized = () => setUser(null)
+    const onUnauthorized = () => {
+      api.clearApiCache()
+      setUser(null)
+    }
     window.addEventListener('fc:unauthorized', onUnauthorized)
     return () => window.removeEventListener('fc:unauthorized', onUnauthorized)
   }, [])
@@ -59,6 +62,7 @@ export function AuthProvider({ children }) {
     const logout = () => {
       setToken(null)
       setUser(null)
+      api.clearApiCache()
     }
 
     return {
