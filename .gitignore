@@ -25,6 +25,9 @@ dist-ssr/
 # ---- ML artifacts ----
 backend/ai/models/*.joblib
 backend/ai/models/*.pkl
+# ...except the trained model the application ships with, so it can be
+# committed and bundled into the deployment. Other generated files stay ignored.
+!backend/ai/models/fantasy_points_model.pkl
 
 # ---- Editors / OS ----
 .vscode/
