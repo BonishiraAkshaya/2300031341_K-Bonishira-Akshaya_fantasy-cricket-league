@@ -10,7 +10,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import * as api from '../api'
 import { normalizeError } from '../api/client'
-import { Alert, ErrorState, Loading, RoleTag } from '../components/ui'
+import { Alert, Avatar, ErrorState, Loading, RoleTag, StatCard } from '../components/ui'
 import { formatCurrency, formatDateTime, formatNumber } from '../utils/format'
 
 export default function TeamDetail() {
@@ -95,28 +95,19 @@ export default function TeamDetail() {
       </header>
 
       <div className="stat-row">
-        <div className="stat-card">
-          <span className="stat-card__value">{team.players.length}</span>
-          <span className="stat-card__label">Players</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-card__value">
-            {formatCurrency(team.validation?.budget_used ?? 0)}
-          </span>
-          <span className="stat-card__label">Budget used</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-card__value">{team.captain || '—'}</span>
-          <span className="stat-card__label">Captain</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-card__value">{team.vice_captain || '—'}</span>
-          <span className="stat-card__label">Vice-captain</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-card__value">{points != null ? formatNumber(points) : '—'}</span>
-          <span className="stat-card__label">Total points</span>
-        </div>
+        <StatCard icon="player" value={team.players.length} label="Players" />
+        <StatCard
+          icon="wallet"
+          value={formatCurrency(team.validation?.budget_used ?? 0)}
+          label="Budget used"
+        />
+        <StatCard icon="target" value={team.captain || '—'} label="Captain" />
+        <StatCard icon="target" value={team.vice_captain || '—'} label="Vice-captain" />
+        <StatCard
+          icon="trophy"
+          value={points != null ? formatNumber(points) : '—'}
+          label="Total points"
+        />
       </div>
 
       {validation && (
@@ -148,7 +139,12 @@ export default function TeamDetail() {
             <tbody>
               {team.players.map((player) => (
                 <tr key={player.player_id}>
-                  <td><strong>{player.name}</strong></td>
+                  <td>
+                    <div className="table__cell-main">
+                      <Avatar name={player.name} size="sm" />
+                      <strong>{player.name}</strong>
+                    </div>
+                  </td>
                   <td><RoleTag role={player.role} /></td>
                   <td className="num">{formatCurrency(player.price)}</td>
                   <td>

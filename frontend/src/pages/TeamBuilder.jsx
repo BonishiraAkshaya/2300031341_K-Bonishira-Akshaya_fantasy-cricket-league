@@ -19,7 +19,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import * as api from '../api'
 import { normalizeError } from '../api/client'
-import { Alert, EmptyState, ErrorState, Loading, RoleTag } from '../components/ui'
+import { Alert, Avatar, EmptyState, ErrorState, Loading, RoleTag, StatCard } from '../components/ui'
 import { formatCurrency } from '../utils/format'
 
 const ROLES = ['', 'Batsman', 'Bowler', 'All-Rounder', 'Wicket-Keeper']
@@ -252,28 +252,33 @@ export default function TeamBuilder() {
       ) : (
         <>
           <div className="stat-row">
-            <div className="stat-card">
-              <span className="stat-card__value">{selected.length} / {teamSize}</span>
-              <span className="stat-card__label">Selected players</span>
-            </div>
-            <div className="stat-card">
-              <span className="stat-card__value">{formatCurrency(budgetUsed)} / {formatCurrency(budget)}</span>
-              <span className="stat-card__label">Budget used</span>
-            </div>
-            <div className="stat-card">
-              <span className={`stat-card__value${remaining < 0 ? ' stat-card__value--danger' : ''}`}>
-                {formatCurrency(remaining)}
-              </span>
-              <span className="stat-card__label">Remaining</span>
-            </div>
-            <div className="stat-card">
-              <span className="stat-card__value">{team?.captain || '—'}</span>
-              <span className="stat-card__label">Captain</span>
-            </div>
-            <div className="stat-card">
-              <span className="stat-card__value">{team?.vice_captain || '—'}</span>
-              <span className="stat-card__label">Vice-captain</span>
-            </div>
+            <StatCard
+              icon="users"
+              value={`${selected.length} / ${teamSize}`}
+              label="Selected players"
+            />
+            <StatCard
+              icon="wallet"
+              value={`${formatCurrency(budgetUsed)} / ${formatCurrency(budget)}`}
+              label="Budget used"
+            />
+            <StatCard
+              icon="wallet"
+              value={formatCurrency(remaining)}
+              label="Remaining"
+              valueClassName={remaining < 0 ? 'stat-card__value--danger' : ''}
+            />
+            <StatCard icon="target" value={team?.captain || '—'} label="Captain" />
+            <StatCard icon="target" value={team?.vice_captain || '—'} label="Vice-captain" />
+          </div>
+
+          <div className="progress" role="presentation" title="Budget used">
+            <div
+              className={`progress__fill${budgetUsed > budget ? ' progress__fill--over' : ''}`}
+              style={{
+                width: `${budget > 0 ? Math.min(100, (budgetUsed / budget) * 100) : 0}%`,
+              }}
+            />
           </div>
 
           {config && (
@@ -326,11 +331,16 @@ export default function TeamBuilder() {
                   {selected.map((player) => (
                     <li key={player.player_id} className="player-row">
                       <div className="player-row__info">
-                        <strong>{player.name}</strong>
-                        {player.is_captain && <span className="tag tag--captain">C</span>}
-                        {player.is_vice_captain && <span className="tag tag--vc">VC</span>}
-                        <div className="muted small">
-                          <RoleTag role={player.role} /> {formatCurrency(player.price)}
+                        <Avatar name={player.name} size="sm" />
+                        <div className="player-row__text">
+                          <span>
+                            <strong>{player.name}</strong>
+                            {player.is_captain && <span className="tag tag--captain">C</span>}
+                            {player.is_vice_captain && <span className="tag tag--vc">VC</span>}
+                          </span>
+                          <div className="muted small">
+                            <RoleTag role={player.role} /> {formatCurrency(player.price)}
+                          </div>
                         </div>
                       </div>
                       <div className="player-row__actions">
@@ -400,9 +410,12 @@ export default function TeamBuilder() {
                     return (
                       <li key={player.player_id} className="player-row">
                         <div className="player-row__info">
-                          <strong>{player.name}</strong>
-                          <div className="muted small">
-                            <RoleTag role={player.role} /> {formatCurrency(player.price)}
+                          <Avatar name={player.name} size="sm" />
+                          <div className="player-row__text">
+                            <strong>{player.name}</strong>
+                            <div className="muted small">
+                              <RoleTag role={player.role} /> {formatCurrency(player.price)}
+                            </div>
                           </div>
                         </div>
                         <button

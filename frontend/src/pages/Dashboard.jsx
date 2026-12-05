@@ -1,8 +1,8 @@
 /**
  * Dashboard (protected).
  *
- * A simple landing page: welcome text, the next matches, the user's saved
- * teams and quick links to the AI recommendation and the leaderboard.
+ * A simple landing page: welcome hero, key stats, the next matches, the user's
+ * saved teams and a quick link to the leaderboard.
  * No charts or invented data.
  */
 import { useEffect, useState } from 'react'
@@ -11,7 +11,15 @@ import { Link } from 'react-router-dom'
 import * as api from '../api'
 import { normalizeError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
-import { Alert, EmptyState, ErrorState, Loading, StatusBadge } from '../components/ui'
+import {
+  Alert,
+  EmptyState,
+  ErrorState,
+  Icon,
+  Loading,
+  StatCard,
+  StatusBadge,
+} from '../components/ui'
 import { formatDateTime } from '../utils/format'
 
 export default function Dashboard() {
@@ -49,28 +57,24 @@ export default function Dashboard() {
 
   return (
     <div className="page">
-      <header className="page__header">
+      <section className="hero">
         <div>
-          <h1>Welcome back, {user?.name || 'Player'} 👋</h1>
-          <p className="muted">
-            Your decision-support hub for fantasy cricket teams.
+          <h1 className="hero__title">Welcome back, {user?.name || 'Player'}</h1>
+          <p className="hero__subtitle">
+            Your decision-support hub for fantasy cricket teams — build squads,
+            review player risk and get AI-powered recommendations.
           </p>
         </div>
-      </header>
+        <div className="hero__actions">
+          <Link to="/matches" className="btn btn--primary">Browse matches</Link>
+          <Link to="/leaderboard" className="btn btn--ghost">Leaderboard</Link>
+        </div>
+      </section>
 
       <div className="stat-row">
-        <div className="stat-card">
-          <span className="stat-card__value">{matches.length}</span>
-          <span className="stat-card__label">Matches</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-card__value">{upcoming.length}</span>
-          <span className="stat-card__label">Upcoming</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-card__value">{teams.length}</span>
-          <span className="stat-card__label">My Teams</span>
-        </div>
+        <StatCard icon="calendar" value={matches.length} label="Matches" />
+        <StatCard icon="calendarCheck" value={upcoming.length} label="Upcoming" />
+        <StatCard icon="users" value={teams.length} label="My Teams" />
       </div>
 
       <div className="grid grid--2">
@@ -93,8 +97,9 @@ export default function Dashboard() {
                     <StatusBadge status={match.status} />
                     <Link
                       to={`/matches/${match.match_id}/recommend`}
-                      className="btn btn--primary btn--sm"
+                      className="btn btn--ai btn--sm"
                     >
+                      <Icon name="sparkles" size={15} />
                       AI Recommend
                     </Link>
                   </div>

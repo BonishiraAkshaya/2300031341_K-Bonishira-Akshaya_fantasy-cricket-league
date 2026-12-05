@@ -10,7 +10,7 @@ import { Link } from 'react-router-dom'
 
 import * as api from '../api'
 import { normalizeError } from '../api/client'
-import { EmptyState, ErrorState, Loading, StatusBadge } from '../components/ui'
+import { EmptyState, ErrorState, Icon, Loading, StatusBadge } from '../components/ui'
 import { formatDateTime } from '../utils/format'
 
 const FILTERS = [
@@ -76,13 +76,16 @@ export default function MatchList() {
           {matches.map((match) => {
             const isUpcoming = match.status === 'UPCOMING'
             return (
-              <article key={match.match_id} className="match-card">
+              <article
+                key={match.match_id}
+                className={`match-card match-card--${String(match.status || '').toLowerCase()}`}
+              >
                 <div className="match-card__top">
                   <StatusBadge status={match.status} />
                   <span className="muted small">Match #{match.match_id}</span>
                 </div>
                 <h2 className="match-card__title">
-                  {match.team_a} <span className="muted">vs</span> {match.team_b}
+                  {match.team_a} <span className="match-card__vs">vs</span> {match.team_b}
                 </h2>
                 <p className="muted small">
                   {formatDateTime(match.match_date)}
@@ -102,8 +105,9 @@ export default function MatchList() {
                       </Link>
                       <Link
                         to={`/matches/${match.match_id}/recommend`}
-                        className="btn btn--accent btn--sm"
+                        className="btn btn--ai btn--sm"
                       >
+                        <Icon name="sparkles" size={15} />
                         AI Recommend
                       </Link>
                     </>

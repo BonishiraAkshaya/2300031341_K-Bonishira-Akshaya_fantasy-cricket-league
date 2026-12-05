@@ -17,7 +17,7 @@
 import { useEffect, useState } from 'react'
 import * as api from '../api'
 import { normalizeError } from '../api/client'
-import { Alert, Loading, RiskBadge } from './ui'
+import { Alert, Avatar, ConfidenceMeter, Icon, Loading, RiskBadge, RiskMeter } from './ui'
 
 export default function PlayerDetailModal({ player, matchId, risk: providedRisk, onClose }) {
   const [risk, setRisk] = useState(providedRisk ?? null)
@@ -81,14 +81,18 @@ export default function PlayerDetailModal({ player, matchId, risk: providedRisk,
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal__header">
-          <div>
-            <h3 className="modal__title">{player.name}</h3>
-            <p className="modal__subtitle">
-              {player.role} · ₹{player.price} · {player.country}
-            </p>
+          <div className="detail-inline">
+            <Avatar name={player.name} />
+            <div>
+              <h3 className="modal__title">{player.name}</h3>
+              <p className="modal__subtitle">
+                {player.role} · ₹{player.price} · {player.country}
+              </p>
+            </div>
           </div>
           <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>
-            Close
+            <Icon name="close" size={16} />
+            <span>Close</span>
           </button>
         </div>
 
@@ -102,6 +106,7 @@ export default function PlayerDetailModal({ player, matchId, risk: providedRisk,
               <p className="detail-inline">
                 Risk: <RiskBadge level={risk.risk_level} />
               </p>
+              <RiskMeter level={risk.risk_level} />
               <p className="muted">{risk.risk_explanation}</p>
               <dl className="stats-grid">
                 <div>
@@ -143,6 +148,7 @@ export default function PlayerDetailModal({ player, matchId, risk: providedRisk,
                     <dd>{prediction.model_version}</dd>
                   </div>
                 </dl>
+                <ConfidenceMeter value={prediction.confidence} />
                 <p className="muted small">
                   Confidence is a model-quality / data-sufficiency indicator
                   (higher = more trustworthy), not a probability. Predictions use

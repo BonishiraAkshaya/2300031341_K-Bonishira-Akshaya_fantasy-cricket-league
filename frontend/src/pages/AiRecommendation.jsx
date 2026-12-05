@@ -5,13 +5,27 @@
  * backend's recommended XI together with the totals, captain/vice-captain and
  * explanation. React does NOT re-implement any of the recommendation logic --
  * it only displays what the backend returns.
+ *
+ * Visually this page is the highlight of the app: it uses the violet "AI"
+ * accent exclusively, so AI-related surfaces are instantly recognisable.
  */
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import * as api from '../api'
 import { normalizeError } from '../api/client'
-import { Alert, EmptyState, ErrorState, Loading, RiskBadge, RoleTag } from '../components/ui'
+import {
+  AIBadge,
+  Alert,
+  Avatar,
+  EmptyState,
+  ErrorState,
+  Icon,
+  Loading,
+  RiskBadge,
+  RoleTag,
+  StatCard,
+} from '../components/ui'
 import { formatCurrency, formatNumber } from '../utils/format'
 
 export default function AiRecommendation() {
@@ -51,17 +65,20 @@ export default function AiRecommendation() {
     <div className="page">
       <Link to={`/matches/${matchId}`} className="back-link">← Back to match</Link>
 
-      <header className="page__header">
+      <section className="ai-banner">
         <div>
-          <h1>AI Team Recommendation</h1>
-          <p className="muted">
-            {match ? `${match.team_a} vs ${match.team_b}` : `Match #${matchId}`}
+          <AIBadge>AI Recommendation</AIBadge>
+          <h1 className="ai-banner__title">Optimal XI</h1>
+          <p className="ai-banner__subtitle">
+            {match ? `${match.team_a} vs ${match.team_b}` : `Match #${matchId}`} — built from
+            historical/sample data and predicted points.
           </p>
         </div>
-        <button type="button" className="btn btn--accent btn--sm" onClick={run} disabled={loading}>
+        <button type="button" className="btn btn--ai" onClick={run} disabled={loading}>
+          <Icon name="sparkles" size={16} />
           {loading ? 'Running...' : 'Regenerate'}
         </button>
-      </header>
+      </section>
 
       {loading && <Loading label="Generating the optimal team..." />}
       {error && !loading && <ErrorState message={error} onRetry={run} />}
@@ -73,40 +90,52 @@ export default function AiRecommendation() {
       {!loading && !error && recommendation && (
         <>
           <div className="stat-row">
-            <div className="stat-card">
-              <span className="stat-card__value">{formatCurrency(recommendation.total_cost)}</span>
-              <span className="stat-card__label">Total cost</span>
-            </div>
-            <div className="stat-card">
-              <span className="stat-card__value">{formatCurrency(recommendation.remaining_budget)}</span>
-              <span className="stat-card__label">Remaining budget</span>
-            </div>
-            <div className="stat-card">
-              <span className="stat-card__value">{formatNumber(recommendation.predicted_total_points)}</span>
-              <span className="stat-card__label">Predicted points</span>
-            </div>
-            <div className="stat-card">
-              <span className="stat-card__value">
-                <RiskBadge level={recommendation.overall_risk} />
-              </span>
-              <span className="stat-card__label">Overall risk</span>
-            </div>
+            <StatCard
+              icon="wallet"
+              tone="ai"
+              value={formatCurrency(recommendation.total_cost)}
+              label="Total cost"
+            />
+            <StatCard
+              icon="wallet"
+              tone="ai"
+              value={formatCurrency(recommendation.remaining_budget)}
+              label="Remaining budget"
+            />
+            <StatCard
+              icon="target"
+              tone="ai"
+              value={formatNumber(recommendation.predicted_total_points)}
+              label="Predicted points"
+            />
+            <StatCard
+              icon="shield"
+              tone="ai"
+              value={<RiskBadge level={recommendation.overall_risk} />}
+              label="Overall risk"
+            />
           </div>
 
           <div className="grid grid--2">
-            <section className="card">
-              <h2>Captain</h2>
+            <section className="card card--ai">
+              <div className="card__header">
+                <h2>Captain</h2>
+                <span className="tag tag--captain">C</span>
+              </div>
               <p className="lead">{nameById(recommendation.captain_id)}</p>
               <p className="muted small">{recommendation.captain_reason}</p>
             </section>
-            <section className="card">
-              <h2>Vice-captain</h2>
+            <section className="card card--ai">
+              <div className="card__header">
+                <h2>Vice-captain</h2>
+                <span className="tag tag--vc">VC</span>
+              </div>
               <p className="lead">{nameById(recommendation.vice_captain_id)}</p>
               <p className="muted small">{recommendation.vice_captain_reason}</p>
             </section>
           </div>
 
-          <section className="card">
+          <section className="card card--ai">
             <div className="card__header">
               <h2>Recommended XI ({recommendation.players.length})</h2>
               <div className="role-summary">
@@ -135,9 +164,14 @@ export default function AiRecommendation() {
                     return (
                       <tr key={player.player_id} className={isCaptain ? 'row--captain' : ''}>
                         <td>
-                          <strong>{player.name}</strong>
-                          {isCaptain && <span className="tag tag--captain">C</span>}
-                          {isVice && <span className="tag tag--vc">VC</span>}
+                          <div className="table__cell-main">
+                            <Avatar name={player.name} size="sm" />
+                            <span>
+                              <strong>{player.name}</strong>
+                              {isCaptain && <span className="tag tag--captain">C</span>}
+                              {isVice && <span className="tag tag--vc">VC</span>}
+                            </span>
+                          </div>
                         </td>
                         <td><RoleTag role={player.role} /></td>
                         <td className="num">{formatCurrency(player.price)}</td>
@@ -153,8 +187,11 @@ export default function AiRecommendation() {
             </div>
           </section>
 
-          <section className="card">
-            <h2>Team explanation</h2>
+          <section className="card card--ai">
+            <div className="card__header">
+              <h2>Team explanation</h2>
+              <AIBadge>Model insight</AIBadge>
+            </div>
             <Alert type="info">{recommendation.explanation}</Alert>
             <p className="muted small">
               Recommendations are generated from historical/sample data and predicted

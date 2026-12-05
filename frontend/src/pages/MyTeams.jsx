@@ -42,7 +42,11 @@ export default function MyTeams() {
       <header className="page__header">
         <div>
           <h1>My Teams</h1>
-          <p className="muted">Teams you have created.</p>
+          <p className="muted">
+            {teams.length > 0
+              ? `${teams.length} team${teams.length === 1 ? '' : 's'} created.`
+              : 'Teams you have created.'}
+          </p>
         </div>
         <Link to="/matches" className="btn btn--primary btn--sm">Build a new team</Link>
       </header>

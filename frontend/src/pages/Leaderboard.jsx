@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react'
 
 import * as api from '../api'
 import { normalizeError } from '../api/client'
-import { EmptyState, ErrorState, Loading } from '../components/ui'
+import { Avatar, EmptyState, ErrorState, Loading, RankMedal } from '../components/ui'
 import { formatNumber } from '../utils/format'
 
 export default function Leaderboard() {
@@ -85,8 +85,13 @@ export default function Leaderboard() {
             <tbody>
               {entries.map((entry) => (
                 <tr key={`${entry.team_id}-${entry.match_id}`}>
-                  <td className="num">{entry.rank}</td>
-                  <td>{entry.user_name}</td>
+                  <td className="num"><RankMedal rank={entry.rank} /></td>
+                  <td>
+                    <div className="table__cell-main">
+                      <Avatar name={entry.user_name} size="sm" />
+                      {entry.user_name}
+                    </div>
+                  </td>
                   <td>{entry.team_name}</td>
                   <td className="num">{formatNumber(entry.total_points)}</td>
                 </tr>
